@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MCM - Juego interactivo con la mascota ratón matemático</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#0ea5a5; --accent:#f472b6; --accent2:#f59e0b; --white:#fff;
+  }
+  body{
+    margin:0; font-family: Inter, system-ui, Arial; background: linear-gradient(180deg,#061021 0%, #0a2342 60%);
+    color:var(--white);
+  }
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;position:sticky;top:0;background:linear-gradient(90deg, rgba(255,255,255,0.04), rgba(0,0,0,0.1));backdrop-filter: blur(4px);z-index:10}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,0.4)}
+  nav a{color:var(--white);text-decoration:none;margin:0 10px;font-weight:600}
+  nav a:hover{opacity:.85;transform:translateY(-2px)}
+  main{padding:26px;max-width:1100px;margin:0 auto}
+  .hero{display:flex;gap:24px;align-items:center}
+  .hero .intro{flex:1;padding:20px;background:linear-gradient(135deg,rgba(255,255,255,0.03), rgba(255,255,255,0.01));border-radius:14px}
+  h1{margin:0 0 8px 0;font-size:28px}
+  p.lead{opacity:.95}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;margin-top:14px}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:18px;margin-top:18px}
+  /* JUEGO - MCM */
+  .mcm-form input{width:100%;padding:10px;border-radius:8px;border:0;margin-bottom:8px;font-size:16px}
+  .mcm-form button{background:var(--accent);border:0;color:#fff;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+  .result{margin-top:10px;font-weight:800;color:var(--accent2)}
+  /* Mascota (bot) */
+  .mascot-wrap{position:fixed;right:22px;bottom:18px;z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .speech{max-width:320px;background:linear-gradient(90deg,#fff,#fff);color:#052; padding:12px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.4);font-weight:700;display:none}
+  .mascot{width:120px;height:120px;background:transparent;border-radius:12px;cursor:pointer;transform-origin:center;transition:transform .18s ease}
+  .mascot:active{transform:scale(.98)}
+  .btn-small{background:rgba(255,255,255,0.06);border:0;color:var(--white);padding:8px 10px;border-radius:8px;font-weight:700;cursor:pointer}
+  /* Jenga visual */
+  .jenga {width:200px;margin:12px auto 0; perspective:800px}
+  .tower{width:200px;transform-origin:center bottom;transition:transform .5s ease}
+  .row{display:flex;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .block{flex:1;height:28px;border-radius:6px;background:linear-gradient(90deg,#fcefc6,#ffd6a5);display:grid;place-items:center;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.25)}
+  footer{margin:40px 0 80px;color:rgba(255,255,255,0.75);text-align:center}
+  /* responsive */
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .examples ol{padding-left:18px}
+  .chip{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,0.06);margin:3px 6px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">MCM</div>
+    <div>
+      <div style="font-weight:800">Ratón Matemático</div>
+      <small style="opacity:.8">Aprende jugando el Mínimo Común Múltiplo</small>
+    </div>
+  </div>
+  <nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#instrucciones">Instrucciones</a>
+    <a href="#ejemplos">Ejemplos</a>
+    <a href="#juego">Juego</a>
+    <a href="#ayuda">Ayuda</a>
+    <a href="#creditos">Créditos</a>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio" class="hero">
+    <div class="intro card">
+      <h1>Bienvenido al juego del MCM</h1>
+      <p class="lead">El Mínimo Común Múltiplo (MCM) es el número más pequeño distinto de cero que es múltiplo de dos o más números. Aquí practicarás con ejemplos, una calculadora interactiva y un pequeño reto tipo Jenga para divertirte mientras aprendes.</p>
+      <div style="margin-top:12px">
+        <span class="chip">Nivel: Principiante → Intermedio</span>
+        <span class="chip">Edad: 10+</span>
+      </div>
+    </div>
+
+    <!-- ilustración (svg) integrada - ratón matemático en hero -->
+    <div style="width:360px">
+      <!-- SVG ratón estilizado (incluido en código) -->
+      <svg viewBox="0 0 300 300" style="width:100%;height:auto;">
+        <!-- cuerpo -->
+        <ellipse cx="150" cy="185" rx="80" ry="90" fill="#6b7280"/>
+        <!-- vientre -->
+        <ellipse cx="150" cy="190" rx="50" ry="65" fill="#cbd5e1"/>
+        <!-- cabeza -->
+        <circle cx="150" cy="105" r="60" fill="#6b7280"/>
+        <!-- orejas -->
+        <circle cx="105" cy="70" r="30" fill="#6b7280"/><circle cx="105" cy="70" r="18" fill="#f7a8b8"/>
+        <circle cx="195" cy="70" r="30" fill="#6b7280"/><circle cx="195" cy="70" r="18" fill="#f7a8b8"/>
+        <!-- ojos -->
+        <ellipse cx="135" cy="95" rx="12" ry="16" fill="#fff"/><ellipse cx="165" cy="95" rx="12" ry="16" fill="#fff"/>
+        <circle cx="135" cy="97" r="6" fill="#0b85f4"/><circle cx="165" cy="97" r="6" fill="#0b85f4"/>
+        <!-- nariz -->
+        <ellipse cx="150" cy="120" rx="12" ry="10" fill="#ff6b81"/>
+        <!-- sonrisa -->
+        <path d="M130 130 Q150 145 170 130" stroke="#7f1d1d" stroke-width="3" fill="none" />
+        <!-- gafas / símbolo matemático (suma) -->
+        <text x="22" y="28" fill="#fff" font-size="18" font-weight="700">🐭 Ratón Matemático</text>
+      </svg>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section id="instrucciones">
+      <div class="card">
+        <h2>Instrucciones</h2>
+        <ol>
+          <li>Lee la explicación corta del MCM (abajo).</li>
+          <li>Prueba los ejemplos resueltos.</li>
+          <li>Usa la calculadora del juego para practicar con tus números.</li>
+          <li>En el reto Jenga, quita bloques sin tumbar la torre — cada bloque correcto suma puntos.</li>
+          <li>Haz clic en la <strong>mascota</strong> para pedir ayuda y consejos paso a paso.</li>
+        </ol>
+      </div>
+
+      <div class="card examples" id="ejemplos">
+        <h2>Ejemplos resueltos</h2>
+        <div>
+          <strong>EJEMPLO 1:</strong>
+          <p>Encuentra el MCM de <strong>4 y 6</strong>.</p>
+          <ol>
+            <li>Multiples de 4: 4, 8, 12, 16... </li>
+            <li>Multiples de 6: 6, 12, 18... </li>
+            <li>Primer múltiplo común: <strong>12</strong> → MCM(4,6)=12</li>
+          </ol>
+
+          <strong>EJEMPLO 2:</strong>
+          <p>Encuentra el MCM de <strong>8, 9 y 12</strong>.</p>
+          <ol>
+            <li>Descomposición en primos: 8=2³, 9=3², 12=2²·3</li>
+            <li>Tomar potencias máximas: 2³ y 3² → 2³·3²=8·9=72</li>
+            <li>Resultado: <strong>MCM(8,9,12)=72</strong></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h3>Reto visual: Torre Jenga</h3>
+      <p>Haz clic en bloques para intentar quitarlos. Si quitas demasiados niveles bajos, la torre caerá.</p>
+      <div class="jenga" id="jenga">
+        <div class="tower" id="tower">
+          <!-- rows will be generated by JS -->
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <button class="btn-small" onclick="resetJenga()">Reiniciar torre</button>
+        <button class="btn-small" onclick="autoSolveJenga()">Demostración</button>
+      </div>
+    </aside>
+  </div>
+
+  <section id="juego" class="card" style="margin-top:18px">
+    <h2>Juego con MCM — Calculadora y desafío</h2>
+    <p>Introduce 2 o 3 números y pulsa <strong>Calcular</strong> o pide un reto aleatorio.</p>
+    <div class="mcm-form" style="max-width:520px">
+      <input id="n1" type="number" placeholder="Número 1 (ej. 4)" />
+      <input id="n2" type="number" placeholder="Número 2 (ej. 6)" />
+      <input id="n3" type="number" placeholder="Número 3 (opcional)" />
+      <div style="display:flex;gap:8px">
+        <button onclick="calcularMCM()">Calcular MCM</button>
+        <button onclick="retoAleatorio()">Reto Aleatorio</button>
+      </div>
+      <div class="result" id="res"></div>
+    </div>
+
+    <div style="margin-top:18px">
+      <h4>Puntuación</h4>
+      <p>Resuelve correctamente retos para subir puntos. En el modo reto, la Torre Jenga dará 1 punto por bloque seguro removido.</p>
+      <div id="score" style="font-size:20px;font-weight:900">Puntos: 0</div>
+    </div>
+  </section>
+
+  <section id="ayuda" class="card" style="margin-top:18px">
+    <h2>Ayuda al Ratón Matemático</h2>
+    <p>Haz clic en la mascota (abajo a la derecha) para recibir pistas, pasos y consejo paso a paso. También puedes preguntarle a la mascota un número y te dirá su descomposición prima.</p>
+    <p>Ejemplo: escríbele al ratón "descompón 84" y te ayudará.</p>
+    <div style="margin-top:10px">
+      <input id="askInput" placeholder="Escribe algo para la mascota (ej. descompón 84)" style="width:70%;padding:10px;border-radius:8px;border:0" />
+      <button class="btn-small" onclick="askMascot()">Preguntar al ratón</button>
+      <div id="askResp" style="margin-top:10px;font-weight:800"></div>
+    </div>
+  </section>
+
+  <section id="creditos" class="card" style="margin-top:18px">
+    <h2>Créditos / Autores</h2>
+    <p>Creado por: <strong>Cristhian Montañéz</strong> (propuesta y recursos).</p>
+    <p>Desarrollo del prototipo: <strong>Asistente Web</strong> — Código HTML / CSS / JS incluido en un solo archivo para facilitar su uso.</p>
+    <p>Iconos y la mascota son SVG generados e incluidos directamente en el código (sin dependencias).</p>
+  </section>
+
+  <footer>
+    <small>Versión demo · Aprende jugando · Si quieres que copie exactamente el contenido de tu documento, súbelo con acceso público o pégame el texto y lo actualizo.</small>
+  </footer>
+</main>
+
+<!-- Mascota flotante (SVG) y speech bubble -->
+<div class="mascot-wrap" id="mascotWrap">
+  <div class="speech" id="speechBubble">¡Hola! Soy tu ratón matemático. Hazme una pregunta o abre el juego.</div>
+  <div class="mascot" id="mascot" title="Haz clic para pedir ayuda">
+    <!-- Mascota SVG (más detallada) -->
+    <svg viewBox="0 0 200 200" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.35"/>
+        </filter>
+      </defs>
+      <g filter="url(#shadow)">
+        <ellipse cx="100" cy="140" rx="48" ry="50" fill="#556" />
+        <ellipse cx="100" cy="150" rx="30" ry="35" fill="#dbeafe" />
+        <circle cx="100" cy="70" r="40" fill="#556" />
+        <circle cx="70" cy="52" r="20" fill="#556"/><circle cx="130" cy="52" r="20" fill="#556"/>
+        <circle cx="70" cy="52" r="12" fill="#ffd6de"/><circle cx="130" cy="52" r="12" fill="#ffd6de"/>
+        <ellipse cx="88" cy="70" rx="8" ry="11" fill="#fff"/><ellipse cx="112" cy="70" rx="8" ry="11" fill="#fff"/>
+        <circle cx="88" cy="72" r="4" fill="#004aad"/><circle cx="112" cy="72" r="4" fill="#004aad"/>
+        <ellipse cx="100" cy="92" rx="10" ry="8" fill="#ff7b9d"/>
+        <path d="M85 100 Q100 112 115 100" stroke="#2b0628" stroke-width="3" fill="none" />
+        <!-- símbolo matemático en pancarta (pequeño) -->
+        <rect x="20" y="10" width="35" height="20" rx="6" fill="#fff" opacity="0.12"/>
+        <text x="29" y="26" fill="#fff" font-size="14" font-weight="700">Σ</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+/* ---------- MCM logic ---------- */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ let t=a%b; a=b; b=t;} return a;}
+function lcm_two(a,b){ if(a===0||b===0) return 0; return Math.abs(a/gcd(a,b)*b);}
+function lcm_of_list(arr){
+  arr = arr.filter(n => Number.isFinite(n) && n!==0).map(n => Math.abs(n));
+  if(arr.length===0) return 0;
+  return arr.reduce((acc,n)=> lcm_two(acc,n));
+}
+
+function calcularMCM(){
+  const n1 = Number(document.getElementById('n1').value) || 0;
+  const n2 = Number(document.getElementById('n2').value) || 0;
+  const n3 = Number(document.getElementById('n3').value) || 0;
+  const nums = [n1,n2].filter(x=>x!==0);
+  if(n3) nums.push(n3);
+  if(nums.length<2){ document.getElementById('res').innerText = "Introduce al menos dos números."; return;}
+  const ans = lcm_of_list(nums);
+  document.getElementById('res').innerText = MCM(${nums.join(', ')}) = ${ans};
+}
+
+/* ---------- Reto aleatorio ---------- */
+let score=0;
+function retoAleatorio(){
+  const a = Math.floor(Math.random()*12)+2;
+  const b = Math.floor(Math.random()*12)+2;
+  const c = Math.random() > 0.5 ? (Math.floor(Math.random()*12)+2) : 0;
+  document.getElementById('n1').value = a;
+  document.getElementById('n2').value = b;
+  document.getElementById('n3').value = c||'';
+  const ans = lcm_of_list([...(c? [a,b,c]:[a,b])]);
+  document.getElementById('res').innerText = Reto: Calcula MCM(${a}${c?','+c:''},${b}) — (Pulsa "Calcular" para comprobar);
+}
+
+/* ---------- Mascota interactividad ---------- */
+const mascot = document.getElementById('mascot');
+const speech = document.getElementById('speechBubble');
+let speechTimeout = null;
+
+function showSpeech(text, time=3000){
+  speech.style.display='block';
+  speech.style.color='#052';
+  speech.style.background='#fff';
+  speech.innerText = text;
+  if(speechTimeout) clearTimeout(speechTimeout);
+  speechTimeout = setTimeout(()=> speech.style.display='none', time);
+}
+
+mascot.addEventListener('click', ()=>{
+  showSpeech("¡Hola! Puedo ayudarte a: 1) Calcular MCM  2) Descomponer números  3) Dar ejemplos. Escribe tu pedido y pulsa 'Preguntar al ratón'.", 6000);
+});
+
+/* Ask mascot input */
+function askMascot(){
+  const q = document.getElementById('askInput').value.trim().toLowerCase();
+  const out = document.getElementById('askResp');
+  if(!q){ out.innerText = "Escribe algo como: descompón 84"; return; }
+  if(q.startsWith('descompón') || q.startsWith('descompone') || q.startsWith('descomp') || q.startsWith('descompón')){
+    const parts = q.split(' ');
+    const num = Number(parts[1] || parts[parts.length-1]);
+    if(!num || num<=1){ out.innerText = "Introduce un número mayor que 1."; return; }
+    out.innerText = Descomposición prima de ${num}: ${factorize(num).join(' · ')};
+    showSpeech(He descompuesto ${num}: ${factorize(num).slice(0,4).join('·')}, 4200);
+  } else {
+    out.innerText = "Perdona, prueba: 'descompón 84' o '¿Cuál es el MCM de 4 y 6?'";
+  }
+}
+
+/* Factorización prima */
+function factorize(n){
+  n = Math.abs(Math.floor(n));
+  const res=[];
+  if(n<2){ return [String(n)]; }
+  for(let p=2;p*p<=n;p++){
+    while(n%p===0){ res.push(p); n/=p; }
+  }
+  if(n>1) res.push(n);
+  return res;
+}
+
+/* ---------- Jenga: crea torre y lógica simple ---------- */
+let towerEl = document.getElementById('tower');
+let totalBlocks=0;
+function buildJenga(rows=8){
+  towerEl.innerHTML='';
+  totalBlocks=0;
+  for(let r=0;r<rows;r++){
+    const row = document.createElement('div');
+    row.className='row';
+    // alternate orientation - we simulate by data-orient but visually we simply toggle
+    for(let b=0;b<3;b++){
+      const block = document.createElement('div');
+      block.className='block';
+      block.innerText = ''; // could number
+      block.dataset.row = r;
+      block.dataset.removed = '0';
+      block.onclick = removeBlock;
+      row.appendChild(block);
+      totalBlocks++;
+    }
+    towerEl.prepend(row);
+  }
+}
+
+function removeBlock(ev){
+  const block = ev.currentTarget;
+  if(block.dataset.removed==='1') return;
+  // simple rule: allow remove if row not the bottom-most two rows (safer)
+  const rowIndex = Number(block.dataset.row);
+  const bottomRow = Math.max(...Array.from(towerEl.querySelectorAll('.row')).map(r=>Number(r.firstChild.dataset.row)));
+  // bottomRow is highest original row number; allow removal if rowIndex < bottomRow - 1 to avoid immediate collapse
+  if(rowIndex >= bottomRow - 1){
+    // risky removal => collapse
+    collapseTower();
+    return;
+  }
+  // safe removal
+  block.style.opacity = '0.06';
+  block.style.pointerEvents='none';
+  block.dataset.removed='1';
+  score++;
+  document.getElementById('score').innerText = 'Puntos: ' + score;
+  // small wobble
+  towerEl.style.transform = 'rotateX(6deg) rotateY(-3deg)';
+  setTimeout(()=> towerEl.style.transform = '', 600);
+}
+
+function collapseTower(){
+  towerEl.style.transition = 'transform 1s ease';
+  towerEl.style.transform = 'translateY(60px) rotateZ(18deg) rotateX(45deg)';
+  showSpeech("¡Oh no! Derribaste la torre. Reiníciala para intentar de nuevo.", 4500);
+}
+
+function resetJenga(){
+  score = 0;
+  document.getElementById('score').innerText = 'Puntos: 0';
+  towerEl.style.transition = '';
+  towerEl.style.transform = '';
+  buildJenga(8);
+}
+function autoSolveJenga(){
+  // muestra una demo de removidos seguros (aleatorio)
+  resetJenga();
+  const blocks = Array.from(towerEl.querySelectorAll('.block'));
+  // quitar algunos bloques no peligrosos (de filas bajas)
+  let safeOnes = blocks.filter(b => Number(b.dataset.row) <= 4);
+  let count = Math.min(5, safeOnes.length);
+  let i=0;
+  const timer = setInterval(()=>{
+    if(i>=count){ clearInterval(timer); return; }
+    safeOnes[i].click();
+    i++;
+  }, 650);
+}
+
+/* Inicialización */
+buildJenga(8);
+
+/* Si quieres, al abrir la página la mascota da la bienvenida */
+setTimeout(()=> showSpeech("¡Hola! Soy el Ratón Matemático. Haz clic en mí o pregúntame algo.", 4500), 800);
+
+/* Evitar selection al doble click */
+document.addEventListener('selectstart', e=> e.preventDefault());
+</script>
+
+</body>
+</html>
